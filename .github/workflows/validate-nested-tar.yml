@@ -1,0 +1,49 @@
+name: Validate nested tar security fix
+on:
+  push:
+    branches: [security/fix-messy-code-tar]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: messy-code
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: rm package-lock.json
+      - run: npm install --package-lock-only --ignore-scripts --no-audit
+      - run: node -e "const l=require('./package-lock.json'); if(!l.packages)process.exit(1); const bad=Object.entries(l.packages).filter(([p,v])=>p.endsWith('/tar')&&Number(v.version.split('.')[0])<8); if(bad.length){console.error(bad);process.exit(1)}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nested-verified-lockfile
+          path: messy-code/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: |
+          if test -f src/firebaseConfig.default.js; then cp src/firebaseConfig.default.js src/firebaseConfig.js; fi
+          npm run build
+      - run: npm test -- --runInBand
+        if: always() && hashFiles('messy-code/node_modules/jest/package.json') != ''
+  commit-lockfile:
+    needs: generate
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/security/fix-messy-code-tar' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: nested-verified-lockfile
+          path: messy-code
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add messy-code/package-lock.json
+          git diff --cached --quiet || { git commit -m "fix(deps): regenerate nested tar-safe lockfile"; git push origin HEAD:refs/heads/security/fix-messy-code-tar; }

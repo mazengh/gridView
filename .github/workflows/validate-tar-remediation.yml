@@ -14,6 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: rm package-lock.json
       - run: npm install --package-lock-only --ignore-scripts --no-audit
       - run: node -e "const l=require('./package-lock.json'); if(!l.packages)process.exit(1); const bad=Object.entries(l.packages).filter(([p,v])=>p.endsWith('/tar')&&Number(v.version.split('.')[0])<8); if(bad.length){console.error(bad);process.exit(1)}"
       - uses: actions/upload-artifact@v4

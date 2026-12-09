@@ -1,0 +1,76 @@
+name: Migrate legacy npm projects
+on:
+  push:
+    branches: [security/modernize-npm-2026-12-09]
+permissions:
+  contents: read
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Migrate .
+        working-directory: .
+        run: |
+          npm audit --json > "$RUNNER_TEMP/before-0.json" || true
+          node "$GITHUB_WORKSPACE/.github/scripts/modernize-npm.cjs" gridView
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm audit --json > "$RUNNER_TEMP/after-0.json" || true
+          node -e 'const fs=require("fs");for(const stage of ["before","after"]){const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/"+stage+"-0.json"));if(!r.metadata?.vulnerabilities)throw Error(JSON.stringify(r));console.log("AUDIT_0_"+stage+" "+JSON.stringify(r.metadata.vulnerabilities));if(stage==="after")for(const [k,v] of Object.entries(r.vulnerabilities||{}))console.log("REMAINING "+JSON.stringify({name:k,severity:v.severity,range:v.range,fix:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,range:x.range}),nodes:v.nodes}));}'
+          npm ci --ignore-scripts --no-audit --no-fund
+          if test -f src/firebaseConfig.default.js; then cp src/firebaseConfig.default.js src/firebaseConfig.js; fi
+          npm run build || echo "BUILD_FAILED_0"
+          npm test -- --reporter=dot || echo "TEST_FAILED_0"
+
+      - name: Migrate messy-code
+        working-directory: messy-code
+        run: |
+          npm audit --json > "$RUNNER_TEMP/before-1.json" || true
+          node "$GITHUB_WORKSPACE/.github/scripts/modernize-npm.cjs" gridView
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm audit --json > "$RUNNER_TEMP/after-1.json" || true
+          node -e 'const fs=require("fs");for(const stage of ["before","after"]){const r=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/"+stage+"-1.json"));if(!r.metadata?.vulnerabilities)throw Error(JSON.stringify(r));console.log("AUDIT_1_"+stage+" "+JSON.stringify(r.metadata.vulnerabilities));if(stage==="after")for(const [k,v] of Object.entries(r.vulnerabilities||{}))console.log("REMAINING "+JSON.stringify({name:k,severity:v.severity,range:v.range,fix:v.fixAvailable,via:v.via.map(x=>typeof x==="string"?x:{name:x.name,title:x.title,range:x.range}),nodes:v.nodes}));}'
+          npm ci --ignore-scripts --no-audit --no-fund
+          if test -f src/firebaseConfig.default.js; then cp src/firebaseConfig.default.js src/firebaseConfig.js; fi
+          npm run build || echo "BUILD_FAILED_1"
+          npm test -- --reporter=dot || echo "TEST_FAILED_1"
+
+      - name: Prepare migration patch
+        run: |
+          git add -A -- .
+          git diff --cached --stat
+          git diff --cached --binary > "$RUNNER_TEMP/migration.patch"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: migration-patch
+          path: |
+            ${{ runner.temp }}/migration.patch
+            ${{ runner.temp }}/before-*.json
+            ${{ runner.temp }}/after-*.json
+  commit:
+    needs: migrate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: migration-patch
+          path: audit-output
+      - name: Commit generated migration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git apply --index audit-output/migration.patch
+          git diff --cached --quiet || { git commit -m "fix(security): migrate to Vite and supported Vue runtime"; git push origin HEAD:refs/heads/security/modernize-npm-2026-12-09; }

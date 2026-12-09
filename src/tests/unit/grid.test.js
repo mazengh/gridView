@@ -1,6 +1,7 @@
+import payments from "./payments.json";
 import Vue from "vue";
-import { mount, shallowMount, createLocalVue } from "@vue/test-utils";
-import Vuex from "vuex";
+import { mount, shallowMount } from "@vue/test-utils";
+import { createStore } from "vuex";
 import { cloneDeep } from "lodash";
 import grid from "../../store/modules/grid.js";
 import Grid from "../../../src/components/Grid.vue";
@@ -89,7 +90,7 @@ const gridConfig = {
 };
 
 const fakeRef = db.ref;
-fakeRef.data = require("./payments.json");
+fakeRef.data = payments;
 
 // Here are some Jasmine 2.0 tests, though you can
 // use any test runner / assertion library combo you prefer
@@ -103,16 +104,16 @@ describe("Grid", () => {
   beforeEach(() => {
     state = cloneDeep(grid.state);
 
-    actions.setTableRef = jest.fn(() => {
+    actions.setTableRef = vi.fn(() => {
       Object.keys(fakeRef.data[gridConfig.tableName]).forEach((key, index) => {
         state.rows[index] = { ".key": index, ...fakeRef.data.payments[key] };
       });
       mutations.setConfig(state);
     });
 
-    actions.editField = jest.fn();
+    actions.editField = vi.fn();
 
-    store = new Vuex.Store({
+    store = createStore({
       modules: {
         grid: {
           state,
@@ -123,9 +124,8 @@ describe("Grid", () => {
       }
     });
 
-    wrapper = mount(Grid, {
-      store,
-      propsData: {
+    wrapper = mount(Grid, { global: { plugins: [store], components: { "font-awesome-icon": FontAwesomeIcon } },
+      props: {
         config: cloneDeep(gridConfig)
       }
     });

@@ -1,4 +1,4 @@
-import Vue from "vue";
+import { createApp } from "vue";
 import { store } from "./store/store.js";
 import App from "./App.vue";
 
@@ -30,11 +30,7 @@ library.add(
   faEdit,
 );
 
-Vue.component("font-awesome-icon", FontAwesomeIcon);
-Vue.config.productionTip = false;
-
-new Vue({
-  el: "#app",
-  store,
-  render: (h) => h(App),
-});
+const app = createApp(App);
+app.use(store);
+app.component("font-awesome-icon", FontAwesomeIcon);
+app.mount("#app");

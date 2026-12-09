@@ -6,82 +6,43 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "dev": "cross-env NODE_ENV=development webpack-dev-server --open --hot",
-    "build": "cross-env NODE_ENV=production webpack --progress --hide-modules",
-    "start": "node server.js",
-    "test": "jest"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "vue"
-    ],
-    "transform": {
-      "^.+\\.js$": "<rootDir>/node_modules/babel-jest",
-      ".*\\.(vue)$": "<rootDir>/node_modules/@vue/vue2-jest"
-    },
-    "moduleNameMapper": {
-      "^@/(.*)$": "<rootDir>/src/$1"
-    },
-    "coverageDirectory": "./coverage/",
-    "collectCoverage": true,
-    "testEnvironment": "jsdom"
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^1.2.17",
-    "@fortawesome/free-solid-svg-icons": "^5.8.1",
-    "@fortawesome/vue-fontawesome": "^0.1.6",
+    "vue": "^3.5.0",
+    "@vue/compat": "^3.5.0",
+    "@fortawesome/fontawesome-svg-core": "^6.7.0",
+    "@fortawesome/free-solid-svg-icons": "^6.7.0",
     "accounting-js": "^1.1.1",
-    "express": "^4.16.4",
-    "firebase": "^7.14.1",
-    "serve-static": "^1.13.2",
-    "uglifyjs-webpack-plugin": "^2.1.2",
-    "vue": "^2.5.11",
-    "vue-loader": "^15.7.0",
-    "vue-router": "^3.0.2",
-    "vuex": "^3.1.0",
-    "vuexfire": "^2.3.1"
+    "vue-router": "^4.5.0",
+    "@fortawesome/vue-fontawesome": "^3.1.0",
+    "vuex": "^4.1.0",
+    "firebase": "^13.4.0"
   },
   "engines": {
-    "node": ">=22 <23",
-    "npm": ">=10 <11"
+    "node": ">=22.12.0",
+    "npm": ">=10"
   },
   "browserslist": "> 0.25%, not dead",
   "devDependencies": {
-    "@babel/core": "^7.4.3",
-    "@babel/plugin-transform-runtime": "^7.4.3",
-    "@babel/preset-env": "^7.4.3",
-    "@babel/runtime": "^7.4.3",
-    "@vue/test-utils": "^1.0.0-beta.29",
-    "@vue/vue2-jest": "^27.0.0",
-    "babel-core": "^7.0.0-bridge.0",
-    "babel-jest": "^27.5.1",
-    "babel-loader": "^8.0.5",
-    "babel-plugin-syntax-dynamic-import": "^6.18.0",
-    "babel-polyfill": "^6.26.0",
-    "cross-env": "^5.0.5",
-    "css-loader": "^2.1.1",
-    "file-loader": "^1.1.4",
-    "firebase-mock": "^2.2.10",
-    "jest": "^27.5.1",
+    "vite": "latest",
+    "@vitejs/plugin-vue": "latest",
+    "express": "latest",
+    "serve-static": "latest",
+    "lodash": "^4.18.1",
     "lodash.clonedeep": "^4.5.0",
-    "mockfirebase": "^0.12.0",
-    "sinon": "^7.3.2",
-    "vue-template-compiler": "^2.6.10",
-    "webpack": "^4.47.0",
-    "webpack-cli": "^3.3.0",
-    "webpack-dev-server": "^3.2.1"
+    "sinon": "latest",
+    "sass": "latest",
+    "vitest": "latest",
+    "jsdom": "latest",
+    "@vue/test-utils": "^2.4.6"
   },
   "overrides": {
-    "chokidar": "3.6.0",
-    "websocket-driver": "^0.8.3",
-    "serialize-javascript": "^7.1.3",
-    "sockjs": {
-      "uuid": "^11.1.1"
-    },
-    "node-fetch": "^2.6.7",
-    "shell-quote": "^1.8.5",
-    "node-forge": "^1.4.4"
+    "@grpc/grpc-js": "^1.13.6",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }

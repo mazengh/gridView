@@ -1,7 +1,7 @@
-<template functional>
-  <td :data-column-name="props.columnName">
+<template>
+  <td :data-column-name="columnName">
     <span>
-      {{ props.content }}
+      {{ content }}
     </span>
   </td>
 </template>
@@ -9,6 +9,7 @@
 <script>
 export default {
   name: "text-field",
+  props: { columnName: String, content: [String, Number, Boolean] },
 };
 </script>
 

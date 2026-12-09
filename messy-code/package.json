@@ -8,7 +8,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "start": "node server.js",
     "test": "vitest run",
     "preview": "vite preview"
   },
@@ -19,7 +18,6 @@
     "@fortawesome/free-solid-svg-icons": "^6.7.0",
     "accounting-js": "^1.1.1",
     "vue-router": "^4.5.0",
-    "vuexfire": "^2.3.1",
     "@fortawesome/vue-fontawesome": "^3.1.0",
     "vuex": "^4.1.0",
     "firebase": "^13.4.0"
@@ -37,10 +35,14 @@
     "lodash": "^4.18.1",
     "lodash.clonedeep": "^4.5.0",
     "sinon": "latest",
-    "firebase-mock": "^2.2.10",
     "sass": "latest",
     "vitest": "latest",
     "jsdom": "latest",
     "@vue/test-utils": "^2.4.6"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.13.6",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }

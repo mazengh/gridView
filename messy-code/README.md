@@ -96,3 +96,6 @@ $ npm test -- --coverage
 ```
 
 
+
+
+Build with Node 22+ and Vite. Existing local Firebase config files must import firebase from "firebase/compat/app" and import "firebase/compat/database".

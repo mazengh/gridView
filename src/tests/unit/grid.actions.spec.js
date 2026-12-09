@@ -1,11 +1,10 @@
+import payments from "./payments.json";
 import db from "../../../__mocks__/firebaseAppMock.js";
 import { firebaseMutations, firebaseAction } from "vuexfire";
-import { createLocalVue } from "@vue/test-utils";
-import Vuex from "vuex";
+import { createStore } from "vuex";
 import grid from "../../store/modules/grid.js";
 
-const localVue = createLocalVue();
-localVue.use(Vuex);
+
 
 // grid configuration for test
 const gridConfig = {
@@ -62,22 +61,22 @@ describe("grid/actions", () => {
     filteredRows: []
   };
 
-  grid.actions.sortBy = jest.fn();
-  grid.actions.editField = jest.fn();
+  grid.actions.sortBy = vi.fn();
+  grid.actions.editField = vi.fn();
   let actions = grid.actions;
   let mutations;
   let getters;
   let store;
 
   // initialize test database from json file
-  db.ref.data = require("./payments.json");
+  db.ref.data = payments;
   const fakeRef = db.ref("payments");
 
   beforeEach(() => {
-    fakeRef.set(require("./payments.json"));
+    fakeRef.set(payments);
     fakeRef.flush();
 
-    store = new Vuex.Store({
+    store = createStore({
       mutations: { ...firebaseMutations },
       modules: {
         grid: {
